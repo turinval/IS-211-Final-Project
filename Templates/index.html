@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="card">
+    <h2>Search Google Books</h2>
+    <form method="POST" action="{{ url_for('search') }}" class="search-form">
+        <select name="search_type" aria-label="Search Type">
+            <option value="isbn">ISBN</option>
+            <option value="title">Title</option>
+        </select>
+        <input type="text" name="query" placeholder="e.g. 9781449372620 or Dune" required>
+        <button type="submit" class="btn btn-primary">Search</button>
+    </form>
+</div>
+
+{% if search_results %}
+<div class="card">
+    <h2>Search Results</h2>
+    <div class="results-grid">
+        {% for item in search_results %}
+        <div class="result-item">
+            {% if item.thumbnail %}
+                <img src="{{ item.thumbnail }}" alt="{{ item.title }} cover" class="thumb">
+            {% else %}
+                <div class="no-thumb">No Cover</div>
+            {% endif %}
+            <div class="result-info">
+                <h3>{{ item.title }}</h3>
+                <p><strong>Author:</strong> {{ item.author }}</p>
+                <p><strong>Pages:</strong> {{ item.page_count or 'N/A' }} | <strong>Rating:</strong> {{ item.average_rating or 'N/A' }}</p>
+                <form method="POST" action="{{ url_for('add_book') }}">
+                    <input type="hidden" name="isbn" value="{{ item.isbn }}">
+                    <input type="hidden" name="title" value="{{ item.title }}">
+                    <input type="hidden" name="author" value="{{ item.author }}">
+                    <input type="hidden" name="page_count" value="{{ item.page_count }}">
+                    <input type="hidden" name="average_rating" value="{{ item.average_rating }}">
+                    <input type="hidden" name="thumbnail" value="{{ item.thumbnail }}">
+                    <button type="submit" class="btn btn-success">Add to Catalogue</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <h2>My Saved Books</h2>
+    {% if books %}
+    <table>
+        <thead>
+            <tr>
+                <th>Cover</th>
+                <th>Title</th>
+                <th>Author</th>
+                <th>Pages</th>
+                <th>Rating</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for book in books %}
+            <tr>
+                <td>
+                    {% if book['thumbnail'] %}
+                        <img src="{{ book['thumbnail'] }}" alt="Cover" class="thumb-sm">
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+                <td><strong>{{ book['title'] }}</strong></td>
+                <td>{{ book['author'] }}</td>
+                <td>{{ book['page_count'] or 'N/A' }}</td>
+                <td>{{ book['average_rating'] or 'N/A' }}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('delete_book', book_id=book['id']) }}">
+                        <button type="submit" class="btn btn-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p class="empty-msg">You haven't saved any books yet. Search by ISBN or Title above to add your first book!</p>
+    {% endif %}
+</div>
+{% endblock %}
